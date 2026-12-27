@@ -1,7 +1,7 @@
 // 1人分の記録。画面はここをよむだけ
 import{SITES}from'./isan-data.js';
-export const fresh=()=>({v:1,at:0,id:null,cloudAt:0,cloudOf:0,start:0,isan:{done:{},f:{}},tenkai:{done:{},net:{},cut:{},again:{}},genso:{made:{},none:{},flame:{},done:{},again:{}},kanji:{made:{},hard:{},done:{},again:{}},kara:{done:{},solved:{},again:{},slot:{},used:{}},uchu:{job:{},rock:{},done:{},again:{}},dino:{dug:{},built:{},done:{},again:{}},karada:{done:{},got:{},again:{},see:{}},denki:{done:{},no:{},ex:{},bad:{},again:{}},ach:{},st:{piece:0,flag:0,warp:0},set:{bgm:.4,se:.8,turn:30,th:0}});
-export const fill=o=>{const f=fresh(),r={...f,...o};for(const k of['isan','tenkai','genso','kanji','kara','uchu','dino','karada','denki','ach','st','set'])r[k]={...f[k],...(o?.[k]||{})};return r};
+export const fresh=()=>({v:1,at:0,id:null,cloudAt:0,cloudOf:0,start:0,isan:{done:{},f:{}},tenkai:{done:{},net:{},cut:{},again:{}},genso:{made:{},none:{},flame:{},done:{},again:{}},kanji:{made:{},hard:{},done:{},again:{}},kara:{done:{},solved:{},again:{},slot:{},used:{}},uchu:{job:{},rock:{},done:{},again:{}},dino:{dug:{},built:{},done:{},again:{}},karada:{done:{},got:{},again:{},see:{}},denki:{done:{},no:{},ex:{},bad:{},again:{}},kousaku:{done:{},made:{},again:{}},ach:{},st:{piece:0,flag:0,warp:0},set:{bgm:.4,se:.8,turn:30,th:0}});
+export const fill=o=>{const f=fresh(),r={...f,...o};for(const k of['isan','tenkai','genso','kanji','kara','uchu','dino','karada','denki','kousaku','ach','st','set'])r[k]={...f[k],...(o?.[k]||{})};return r};
 export let S=fresh();let onSave=()=>{};
 export const bind=f=>onSave=f,load=o=>{S=fill(o);return S},save=()=>{S.at=Date.now();onSave(S)};
 // ---- 世界遺産。done[id]=[段1,段2,段3](0=まだ 1=できた 2=まちがいなし)
@@ -85,7 +85,16 @@ export const ACH=[
  {id:'e5',g:'denki',name:'配線の 達人',tx:'13問の 配線を 全部 しあげる',f:()=>EN('no')>=13},
  {id:'e6',g:'denki',name:'欠陥 なし',tx:'ヒントなしの 段を まちがいなしで',f:()=>EL('hai')[2]===2},
  {id:'e7',g:'denki',name:'本番 合格',tx:'40分の 本番で 1つ 合格する',f:()=>EN('ex')>0},
- {id:'e8',g:'denki',name:'13問 全部 合格',tx:'本番の 13問を 全部 合格する',f:()=>EN('ex')>=13}];
+ {id:'e8',g:'denki',name:'13問 全部 合格',tx:'本番の 13問を 全部 合格する',f:()=>EN('ex')>=13},
+ {id:'o1',g:'kousaku',name:'はじめての 工作',tx:'回路を 1つ 作る',f:()=>QN()>=1},
+ {id:'o2',g:'kousaku',name:'ブレッドボード 名人',tx:'ブレッドボードの 3つの段を 全部',f:()=>QL('bread').every(Boolean)},
+ {id:'o3',g:'kousaku',name:'部品 はかせ',tx:'部品の 役目の 3つの段を 全部',f:()=>QL('yaku').every(Boolean)},
+ {id:'o4',g:'kousaku',name:'きれいな 山',tx:'はんだ付けを まちがいなしで',f:()=>QL('handa').includes(2)},
+ {id:'o5',g:'kousaku',name:'回路の お医者さん',tx:'テスターの 3つの段を 全部',f:()=>QL('tester').every(Boolean)},
+ {id:'o6',g:'kousaku',name:'ロボット 博士',tx:'線の 上を 走る ロボットを 作る',f:()=>!!S.kousaku.made.m33},
+ {id:'o7',g:'kousaku',name:'工作 マスター',tx:'5つの 台の 3つの段を 全部',f:()=>['bread','yaku','handa','tester','micon'].every(k=>QL(k).every(Boolean))}];
+const QL=k=>S.kousaku.done[k]||[0,0,0],QN=()=>Object.keys(S.kousaku.made).length;
+export const kousakuAny=()=>QN()>0;
 const EL=k=>S.denki.done[k]||[0,0,0],EN=k=>Object.keys(S.denki[k]).length;
 const BD=k=>S.karada.done[k]||[0,0,0];
 const DN=()=>Object.keys(S.dino.built).length;

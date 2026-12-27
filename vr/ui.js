@@ -3,10 +3,11 @@ import * as THREE from './lib/three.module.js';
 export const FONT='"Hiragino Sans","Yu Gothic UI","Noto Sans CJK JP","Noto Sans JP",sans-serif';
 const segc={};
 // furi() の <ruby>字<rt>よみ</rt></ruby> を [字,よみ] に
+const OM='Arial,sans-serif';/* Ωは 字体に よって 別の字に なる */
 export const segs=t=>segc[t]??=(()=>{const o=[];for(const m of furi(t).matchAll(/<ruby>(.*?)<rt>(.*?)<\/rt><\/ruby>|<[^>]*>|([^<])/gsu))if(m[1])o.push([m[1],m[2]]);else if(m[3])o.push([m[3],'']);return o})();
 export function text(c,t,x,y,{size=32,color='#f6efdc',weight=800,maxW=1e9,align='left',lh=1.75,ruby=true,edge=''}={}){c.save();c.textBaseline='alphabetic';const F=`${weight} ${size}px ${FONT}`,R=`700 ${Math.round(size*.46)}px ${FONT}`,L=[[]];let w=0;c.font=F;
- for(const s of ruby?segs(String(t)):[...String(t)].map(k=>[k,''])){if(s[0]==='\n'){L.push([]);w=0;continue}let k=c.measureText(s[0]).width;c.font=R;const rw=s[1]?c.measureText(s[1]).width:0;c.font=F;const W=Math.max(k,rw);if(w+W>maxW&&L.at(-1).length&&!'。、」)!?！？'.includes(s[0])){L.push([]);w=0}L.at(-1).push([s[0],s[1],k,W]);w+=W}
- let b=y+size*(ruby?1.42:1);for(const l of L){const T=l.reduce((a,s)=>a+s[3],0);let q=align==='center'?x-T/2:align==='right'?x-T:x;for(const[k,r,kw,W]of l){c.font=F;c.textAlign='center';if(edge){c.lineWidth=size*.2;c.strokeStyle=edge;c.lineJoin='round';c.strokeText(k,q+W/2,b)}c.fillStyle=color;c.fillText(k,q+W/2,b);if(r){c.font=R;if(edge){c.lineWidth=size*.12;c.strokeText(r,q+W/2,b-size*.98)}c.fillText(r,q+W/2,b-size*.98)}q+=W}b+=size*lh}c.restore();return b-size*lh+size*.4}
+ for(const s of ruby?segs(String(t)):[...String(t)].map(k=>[k,''])){if(s[0]==='\n'){L.push([]);w=0;continue}if(s[0]==='Ω')c.font=F.replace(FONT,OM);let k=c.measureText(s[0]).width;c.font=R;const rw=s[1]?c.measureText(s[1]).width:0;c.font=F;const W=Math.max(k,rw);if(w+W>maxW&&L.at(-1).length&&!'。、」)!?！？'.includes(s[0])){L.push([]);w=0}L.at(-1).push([s[0],s[1],k,W]);w+=W}
+ let b=y+size*(ruby?1.42:1);for(const l of L){const T=l.reduce((a,s)=>a+s[3],0);let q=align==='center'?x-T/2:align==='right'?x-T:x;for(const[k,r,kw,W]of l){c.font=k==='Ω'?F.replace(FONT,OM):F;c.textAlign='center';if(edge){c.lineWidth=size*.2;c.strokeStyle=edge;c.lineJoin='round';c.strokeText(k,q+W/2,b)}c.fillStyle=color;c.fillText(k,q+W/2,b);if(r){c.font=R;if(edge){c.lineWidth=size*.12;c.strokeText(r,q+W/2,b-size*.98)}c.fillText(r,q+W/2,b-size*.98)}q+=W}b+=size*lh}c.restore();return b-size*lh+size*.4}
 export const rr=(c,x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
 // Bボタンでも もどれる印
 export const bmark=(c,x,y,r=17)=>{c.save();c.beginPath();c.arc(x,y,r,0,7);c.fillStyle='#17121f';c.fill();c.lineWidth=r*.2;c.strokeStyle='#ff9a8a';c.stroke();text(c,'B',x,y-r*.95,{size:r*1.3,ruby:false,align:'center',color:'#ffd0c8'});c.restore()};
