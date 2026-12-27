@@ -1,7 +1,7 @@
 // 1人分の記録。画面はここをよむだけ
 import{SITES}from'./isan-data.js';
-export const fresh=()=>({v:1,at:0,id:null,cloudAt:0,cloudOf:0,start:0,isan:{done:{},f:{}},tenkai:{done:{},net:{},cut:{},again:{}},genso:{made:{},none:{},flame:{},done:{},again:{}},kanji:{made:{},hard:{},done:{},again:{}},kara:{done:{},solved:{},again:{},slot:{},used:{}},uchu:{job:{},rock:{},done:{},again:{}},dino:{dug:{},built:{},done:{},again:{}},karada:{done:{},got:{},again:{},see:{}},ach:{},st:{piece:0,flag:0,warp:0},set:{bgm:.4,se:.8,turn:30,th:0}});
-export const fill=o=>{const f=fresh(),r={...f,...o};for(const k of['isan','tenkai','genso','kanji','kara','uchu','dino','karada','ach','st','set'])r[k]={...f[k],...(o?.[k]||{})};return r};
+export const fresh=()=>({v:1,at:0,id:null,cloudAt:0,cloudOf:0,start:0,isan:{done:{},f:{}},tenkai:{done:{},net:{},cut:{},again:{}},genso:{made:{},none:{},flame:{},done:{},again:{}},kanji:{made:{},hard:{},done:{},again:{}},kara:{done:{},solved:{},again:{},slot:{},used:{}},uchu:{job:{},rock:{},done:{},again:{}},dino:{dug:{},built:{},done:{},again:{}},karada:{done:{},got:{},again:{},see:{}},denki:{done:{},no:{},ex:{},bad:{},again:{}},ach:{},st:{piece:0,flag:0,warp:0},set:{bgm:.4,se:.8,turn:30,th:0}});
+export const fill=o=>{const f=fresh(),r={...f,...o};for(const k of['isan','tenkai','genso','kanji','kara','uchu','dino','karada','denki','ach','st','set'])r[k]={...f[k],...(o?.[k]||{})};return r};
 export let S=fresh();let onSave=()=>{};
 export const bind=f=>onSave=f,load=o=>{S=fill(o);return S},save=()=>{S.at=Date.now();onSave(S)};
 // ---- 世界遺産。done[id]=[段1,段2,段3](0=まだ 1=できた 2=まちがいなし)
@@ -77,7 +77,16 @@ export const ACH=[
  {id:'b5',g:'karada',name:'体の 地図',tx:'体の中の 10の場所を 全部 めぐる',f:()=>Object.keys(S.karada.see).length>=10},
  {id:'b6',g:'karada',name:'骨 はかせ',tx:'骨の 3つの段を まちがいなしで',f:()=>BD('hone').every(v=>v===2)},
  {id:'b7',g:'karada',name:'筋肉 はかせ',tx:'筋肉の 3つの段を まちがいなしで',f:()=>BD('kin').every(v=>v===2)},
- {id:'b8',g:'karada',name:'人体 マスター',tx:'骨・筋肉・内臓・めぐる の 3つの段を 全部',f:()=>['hone','kin','zou','tabi'].every(k=>BD(k).every(Boolean))}];
+ {id:'b8',g:'karada',name:'人体 マスター',tx:'骨・筋肉・内臓・めぐる の 3つの段を 全部',f:()=>['hone','kin','zou','tabi'].every(k=>BD(k).every(Boolean))},
+ {id:'e1',g:'denki',name:'はじめての 明かり',tx:'電池と 電球の お題を 1段 やりとげる',f:()=>EL('denchi').some(Boolean)},
+ {id:'e2',g:'denki',name:'スイッチ 名人',tx:'電池と 電球の 3つの段を 全部',f:()=>EL('denchi').every(Boolean)},
+ {id:'e3',g:'denki',name:'図が 読める',tx:'図を 読む の 3つの段を 全部',f:()=>EL('zu').every(Boolean)},
+ {id:'e4',g:'denki',name:'はじめての 配線',tx:'配線の 問題を 1つ しあげる',f:()=>EN('no')+EN('ex')>0},
+ {id:'e5',g:'denki',name:'配線の 達人',tx:'13問の 配線を 全部 しあげる',f:()=>EN('no')>=13},
+ {id:'e6',g:'denki',name:'欠陥 なし',tx:'ヒントなしの 段を まちがいなしで',f:()=>EL('hai')[2]===2},
+ {id:'e7',g:'denki',name:'本番 合格',tx:'40分の 本番で 1つ 合格する',f:()=>EN('ex')>0},
+ {id:'e8',g:'denki',name:'13問 全部 合格',tx:'本番の 13問を 全部 合格する',f:()=>EN('ex')>=13}];
+const EL=k=>S.denki.done[k]||[0,0,0],EN=k=>Object.keys(S.denki[k]).length;
 const BD=k=>S.karada.done[k]||[0,0,0];
 const DN=()=>Object.keys(S.dino.built).length;
 const UF=k=>!!S.uchu.job[k]?.every(Boolean);
@@ -94,3 +103,4 @@ export const uchuAny=()=>Object.keys(S.uchu.job).length>0;
 export const karaAny=()=>RN('solved')>0;
 export const dinoAny=()=>DN()>0;
 export const karadaAny=()=>Object.keys(S.karada.done).length>0;
+export const denkiAny=()=>EN('no')+EN('ex')+Object.keys(S.denki.done).length>0;
