@@ -1,7 +1,7 @@
 // 1人分の記録。画面はここをよむだけ
 import{SITES}from'./isan-data.js';
-export const fresh=()=>({v:1,at:0,id:null,cloudAt:0,cloudOf:0,start:0,isan:{done:{},f:{}},tenkai:{done:{},net:{},cut:{},again:{}},genso:{made:{},none:{},flame:{},done:{},again:{}},kanji:{made:{},hard:{},done:{},again:{}},kara:{done:{},solved:{},again:{},slot:{},used:{}},uchu:{job:{},rock:{},done:{},again:{}},dino:{dug:{},built:{},done:{},again:{}},ach:{},st:{piece:0,flag:0,warp:0},set:{bgm:.4,se:.8,turn:30,th:0}});
-export const fill=o=>{const f=fresh(),r={...f,...o};for(const k of['isan','tenkai','genso','kanji','kara','uchu','dino','ach','st','set'])r[k]={...f[k],...(o?.[k]||{})};return r};
+export const fresh=()=>({v:1,at:0,id:null,cloudAt:0,cloudOf:0,start:0,isan:{done:{},f:{}},tenkai:{done:{},net:{},cut:{},again:{}},genso:{made:{},none:{},flame:{},done:{},again:{}},kanji:{made:{},hard:{},done:{},again:{}},kara:{done:{},solved:{},again:{},slot:{},used:{}},uchu:{job:{},rock:{},done:{},again:{}},dino:{dug:{},built:{},done:{},again:{}},karada:{done:{},got:{},again:{},see:{}},ach:{},st:{piece:0,flag:0,warp:0},set:{bgm:.4,se:.8,turn:30,th:0}});
+export const fill=o=>{const f=fresh(),r={...f,...o};for(const k of['isan','tenkai','genso','kanji','kara','uchu','dino','karada','ach','st','set'])r[k]={...f[k],...(o?.[k]||{})};return r};
 export let S=fresh();let onSave=()=>{};
 export const bind=f=>onSave=f,load=o=>{S=fill(o);return S},save=()=>{S.at=Date.now();onSave(S)};
 // ---- 世界遺産。done[id]=[段1,段2,段3](0=まだ 1=できた 2=まちがいなし)
@@ -69,7 +69,16 @@ export const ACH=[
  {id:'d5',g:'dino',name:'恐竜 博物館',tx:'恐竜を 8つ 全部 組み立てる',f:()=>DN()>=8},
  {id:'d6',g:'dino',name:'完ぺきな 仕事',tx:'ひび なし・まちがい なしで 3つ',f:()=>Object.keys(S.dino.built).filter(k=>S.dino.built[k]===2&&S.dino.dug[k]===2).length>=3},
  {id:'d7',g:'dino',name:'骨の 目きき',tx:'だれの 骨？を まちがいなしで むずかしい段',f:()=>S.dino.done.dare?.[2]===2},
- {id:'d8',g:'dino',name:'地層を 読む人',tx:'時代の 地層の 3つの段を 全部',f:()=>!!S.dino.done.jidai?.every(Boolean)}];
+ {id:'d8',g:'dino',name:'地層を 読む人',tx:'時代の 地層の 3つの段を 全部',f:()=>!!S.dino.done.jidai?.every(Boolean)},
+ {id:'b1',g:'karada',name:'骨の 組み立て係',tx:'骨を はめる を 1回 やりとげる',f:()=>!!BD('hone').some(Boolean)},
+ {id:'b2',g:'karada',name:'力こぶ',tx:'筋肉を はめる を 1回 やりとげる',f:()=>!!BD('kin').some(Boolean)},
+ {id:'b3',g:'karada',name:'おなかの 中身',tx:'内臓を はめる を 1回 やりとげる',f:()=>!!BD('zou').some(Boolean)},
+ {id:'b4',g:'karada',name:'小さな 船長',tx:'体の中を めぐる で ゴールする',f:()=>!!BD('tabi').some(Boolean)},
+ {id:'b5',g:'karada',name:'体の 地図',tx:'体の中の 10の場所を 全部 めぐる',f:()=>Object.keys(S.karada.see).length>=10},
+ {id:'b6',g:'karada',name:'骨 はかせ',tx:'骨の 3つの段を まちがいなしで',f:()=>BD('hone').every(v=>v===2)},
+ {id:'b7',g:'karada',name:'筋肉 はかせ',tx:'筋肉の 3つの段を まちがいなしで',f:()=>BD('kin').every(v=>v===2)},
+ {id:'b8',g:'karada',name:'人体 マスター',tx:'骨・筋肉・内臓・めぐる の 3つの段を 全部',f:()=>['hone','kin','zou','tabi'].every(k=>BD(k).every(Boolean))}];
+const BD=k=>S.karada.done[k]||[0,0,0];
 const DN=()=>Object.keys(S.dino.built).length;
 const UF=k=>!!S.uchu.job[k]?.every(Boolean);
 const RN=k=>Object.keys(S.kara[k]).length;
@@ -84,3 +93,4 @@ export const kanjiAny=()=>KN('made')>0;
 export const uchuAny=()=>Object.keys(S.uchu.job).length>0;
 export const karaAny=()=>RN('solved')>0;
 export const dinoAny=()=>DN()>0;
+export const karadaAny=()=>Object.keys(S.karada.done).length>0;
