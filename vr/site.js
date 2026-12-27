@@ -58,7 +58,7 @@ export async function site(ev,id){const E=ENV[id],s=SITE[id],b=BLD[id],root=new 
  return{root,T,name:'site',at:spot(0),picks,far:900,id,E,VPs,get vp(){return at},busy:()=>false,back:()=>{leave();return true},face:()=>yawTo([0,0,0,...E.vp[at].slice(3)],HC.x,HC.z),
   // 床をさしてワープ(1回に14mまで)
   reach(o,d){const y=app.stage&&HC?rigY():0;if(d.y>-.05)return null;const t=(o.y-y)/-d.y;if(t<=0)return null;let x=o.x+d.x*t,z=o.z+d.z*t;const l=Math.hypot(x-HC.x,z-HC.z);if(l>14){x=HC.x+(x-HC.x)*14/l;z=HC.z+(z-HC.z)*14/l}if(l<.4||Math.hypot(x,z)>420||!E.zone(x,z,y))return null;return{x,z}},
-  arrive(){S0t()},begin(){music('fantasy12');place();openPanel(bd,()=>leave(),{name:'bd'});bd.mesh.material.depthTest=false;app.R.shadowMap.needsUpdate=true;se('gate')},
+  arrive(){S0t()},begin(){music('isan_site');place();openPanel(bd,()=>leave(),{name:'bd'});bd.mesh.material.depthTest=false;app.R.shadowMap.needsUpdate=true;se('gate')},
   update(dt,t){T.update(dt);fx.update(dt);sky.position.set(HC.x,0,HC.z);for(const p of VPs){const d=Math.hypot(HC.x-p.v[0],HC.z-p.v[1]),k=cl(d/26,1,9);p.k.scale.set(k*.8,k*(p.v[2]?5:7),k*.8);p.r.scale.setScalar(k*(1+.06*Math.sin(t*3+p.i)));p.hit.scale.set(k,k*(p.v[2]?4:7),k);p.g.visible=!(p.i===at&&d<4);p.k.material.opacity=.42+.16*Math.sin(t*2.4+p.i)}},
   free(){T.free();scene.fog=null;drop(root);gt.dispose();fx.free?.()}};
 }

@@ -1,6 +1,6 @@
 // 1人分の記録。画面はここをよむだけ
 import{SITES}from'./isan-data.js';
-export const fresh=()=>({v:1,at:0,id:null,cloudAt:0,cloudOf:0,start:0,isan:{done:{},f:{}},tenkai:{done:{},net:{},cut:{},again:{}},genso:{made:{},none:{},flame:{},done:{},again:{}},kanji:{made:{},hard:{},done:{},again:{}},kara:{done:{},solved:{},again:{},slot:{},used:{}},uchu:{},ach:{},st:{piece:0,flag:0,warp:0},set:{bgm:.4,se:.8,turn:30,th:0}});
+export const fresh=()=>({v:1,at:0,id:null,cloudAt:0,cloudOf:0,start:0,isan:{done:{},f:{}},tenkai:{done:{},net:{},cut:{},again:{}},genso:{made:{},none:{},flame:{},done:{},again:{}},kanji:{made:{},hard:{},done:{},again:{}},kara:{done:{},solved:{},again:{},slot:{},used:{}},uchu:{job:{},rock:{},done:{},again:{}},ach:{},st:{piece:0,flag:0,warp:0},set:{bgm:.4,se:.8,turn:30,th:0}});
 export const fill=o=>{const f=fresh(),r={...f,...o};for(const k of['isan','tenkai','genso','kanji','kara','uchu','ach','st','set'])r[k]={...f[k],...(o?.[k]||{})};return r};
 export let S=fresh();let onSave=()=>{};
 export const bind=f=>onSave=f,load=o=>{S=fill(o);return S},save=()=>{S.at=Date.now();onSave(S)};
@@ -53,7 +53,16 @@ export const ACH=[
  {id:'r5',g:'kara',name:'道具 はかせ',tx:'部品を 13しゅるい 全部 使う',f:()=>RN('used')>=13},
  {id:'r6',g:'kara',name:'発明家',tx:'自由に 作った 装置で 旗を 上げる',f:()=>Object.values(S.kara.slot).some(s=>s.win)},
  {id:'r7',g:'kara',name:'大がかり',tx:'部品を 12こ 使った 装置で 旗を 上げる',f:()=>Object.values(S.kara.slot).some(s=>s.win>=12)},
- {id:'r8',g:'kara',name:'いちばん むずかしい からくり',tx:'3つの 組の むずかしい段を 全部',f:()=>['a','b','c'].every(k=>S.kara.done[k]?.[2])}];
+ {id:'r8',g:'kara',name:'いちばん むずかしい からくり',tx:'3つの 組の むずかしい段を 全部',f:()=>['a','b','c'].every(k=>S.kara.done[k]?.[2])},
+ {id:'u1',g:'uchu',name:'はじめての 星',tx:'星へ 行って しごとを 1つ',f:()=>uchuAny()},
+ {id:'u2',g:'uchu',name:'月の 博士',tx:'月の しごとを 4つ 全部',f:()=>UF('moon')},
+ {id:'u3',g:'uchu',name:'石 あつめ',tx:'星の 石や 雲を 6こ',f:()=>Object.keys(S.uchu.rock).length>=6},
+ {id:'u4',g:'uchu',name:'星の 標本 全部',tx:'星の 石や 雲を 12こ 全部',f:()=>Object.keys(S.uchu.rock).length>=12},
+ {id:'u5',g:'uchu',name:'地面の 無い 星',tx:'木星・土星・天王星・海王星を しらべる',f:()=>['jupiter','saturn','uranus','neptune'].every(UF)},
+ {id:'u6',g:'uchu',name:'太陽系の はかせ',tx:'12の星の しごとを 全部',f:()=>Object.keys(S.uchu.job).filter(UF).length>=12},
+ {id:'u7',g:'uchu',name:'大きさが 分かる人',tx:'大きさと 遠さの 3つの段を 全部',f:()=>!!S.uchu.done.narabe?.every(Boolean)},
+ {id:'u8',g:'uchu',name:'星の たんてい',tx:'ここは どこの星を まちがいなしで むずかしい段',f:()=>S.uchu.done.doko?.[2]===2}];
+const UF=k=>!!S.uchu.job[k]?.every(Boolean);
 const RN=k=>Object.keys(S.kara[k]).length;
 const KN=k=>Object.keys(S.kanji[k]).length;
 const GN=k=>Object.keys(S.genso[k]).length;
@@ -63,4 +72,5 @@ export const checkAch=()=>{const n=[];for(const a of ACH)if(!S.ach[a.id]&&a.f())
 export const tenkaiAny=()=>TN('net')+TN('cut')>0;
 export const gensoAny=()=>GN('made')>0;
 export const kanjiAny=()=>KN('made')>0;
+export const uchuAny=()=>Object.keys(S.uchu.job).length>0;
 export const karaAny=()=>RN('solved')>0;
