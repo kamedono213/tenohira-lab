@@ -1,0 +1,25 @@
+// 1人分の記録。画面はここをよむだけ
+import{SITES}from'./isan-data.js';
+export const fresh=()=>({v:1,at:0,id:null,cloudAt:0,cloudOf:0,start:0,isan:{done:{},f:{}},genso:{},kanji:{},kara:{},uchu:{},ach:{},st:{piece:0,flag:0,warp:0},set:{bgm:.4,se:.8,turn:30,th:0}});
+export const fill=o=>{const f=fresh(),r={...f,...o};for(const k of['isan','genso','kanji','kara','uchu','ach','st','set'])r[k]={...f[k],...(o?.[k]||{})};return r};
+export let S=fresh();let onSave=()=>{};
+export const bind=f=>onSave=f,load=o=>{S=fill(o);return S},save=()=>{S.at=Date.now();onSave(S)};
+// ---- 世界遺産。done[id]=[段1,段2,段3](0=まだ 1=できた 2=まちがいなし)
+export const isan={
+ done:id=>S.isan.done[id]||[0,0,0],built:id=>isan.done(id).some(Boolean),n:()=>SITES.filter(s=>isan.built(s.id)).length,stars:()=>SITES.reduce((a,s)=>a+isan.done(s.id).filter(Boolean).length,0),
+ finish(id,L,miss){const d=[...isan.done(id)];d[L-1]=Math.max(d[L-1],miss?1:2);S.isan.done[id]=d;save()},
+ // 旗の問題: その場所と、わすれたころの場所を2つまで
+ quiz(id){const now=Date.now(),L=SITES.map(s=>s.id).filter(k=>k!==id&&isan.built(k)&&(S.isan.f[k]?.t??0)<=now).sort((a,b)=>(S.isan.f[a]?.t??0)-(S.isan.f[b]?.t??0));return[id,...L.slice(0,2)]},
+ answer(id,ok){const f=S.isan.f[id]||{b:0,x:0,n:0};f.n++;if(ok){f.b=Math.min(5,f.b+1);S.st.flag++}else{f.b=0;f.x++}f.t=ok?Date.now()+[0,1,3,7,14,30][f.b]*864e5:0;S.isan.f[id]=f;save()},
+ flags:()=>Object.keys(S.isan.f).filter(k=>S.isan.f[k].b>0)};
+export const ACH=[
+ {id:'i1',g:'isan',name:'はじめての建物',tx:'建物を1つ 組み立てる',f:()=>isan.n()>=1},
+ {id:'i2',g:'isan',name:'大工さん',tx:'建物を4つ 組み立てる',f:()=>isan.n()>=4},
+ {id:'i3',g:'isan',name:'世界の大工さん',tx:'12か所を 全部 組み立てる',f:()=>isan.n()>=12},
+ {id:'i4',g:'isan',name:'まよわない手',tx:'まちがえずに 1つ組み立てる',f:()=>Object.values(S.isan.done).some(d=>d.includes(2))},
+ {id:'i5',g:'isan',name:'こまかい仕事',tx:'いちばん むずかしい段を 1つ',f:()=>Object.values(S.isan.done).some(d=>d[2])},
+ {id:'i6',g:'isan',name:'めいじん',tx:'いちばん むずかしい段を 全部',f:()=>SITES.every(s=>isan.done(s.id)[2])},
+ {id:'i7',g:'isan',name:'旗をたてる人',tx:'地球儀の旗を 5本',f:()=>isan.flags().length>=5},
+ {id:'i8',g:'isan',name:'世界地図の頭',tx:'地球儀の旗を 12本',f:()=>isan.flags().length>=12},
+ {id:'i9',g:'isan',name:'わすれない人',tx:'3か所の場所を 3回つづけて当てる',f:()=>Object.values(S.isan.f).filter(f=>f.b>=3).length>=3}];
+export const checkAch=()=>{const n=[];for(const a of ACH)if(!S.ach[a.id]&&a.f()){S.ach[a.id]=Date.now();n.push(a.name)}if(n.length)save();return n};
