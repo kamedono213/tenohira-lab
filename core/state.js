@@ -1,6 +1,6 @@
 // 1人分の記録。画面はここをよむだけ
 import{SITES}from'./isan-data.js';
-export const fresh=()=>({v:1,at:0,id:null,cloudAt:0,cloudOf:0,start:0,isan:{done:{},f:{}},tenkai:{done:{},net:{},cut:{},again:{}},genso:{made:{},none:{},flame:{},done:{},again:{}},kanji:{},kara:{},uchu:{},ach:{},st:{piece:0,flag:0,warp:0},set:{bgm:.4,se:.8,turn:30,th:0}});
+export const fresh=()=>({v:1,at:0,id:null,cloudAt:0,cloudOf:0,start:0,isan:{done:{},f:{}},tenkai:{done:{},net:{},cut:{},again:{}},genso:{made:{},none:{},flame:{},done:{},again:{}},kanji:{made:{},hard:{},done:{},again:{}},kara:{},uchu:{},ach:{},st:{piece:0,flag:0,warp:0},set:{bgm:.4,se:.8,turn:30,th:0}});
 export const fill=o=>{const f=fresh(),r={...f,...o};for(const k of['isan','tenkai','genso','kanji','kara','uchu','ach','st','set'])r[k]={...f[k],...(o?.[k]||{})};return r};
 export let S=fresh();let onSave=()=>{};
 export const bind=f=>onSave=f,load=o=>{S=fill(o);return S},save=()=>{S.at=Date.now();onSave(S)};
@@ -37,10 +37,20 @@ export const ACH=[
  {id:'g5',g:'genso',name:'花火の 先生',tx:'炎の色を 7つ 全部 出す',f:()=>GN('flame')>=7},
  {id:'g6',g:'genso',name:'何も起きないも 大発見',tx:'反応しない組を 10こ 見つける',f:()=>GN('none')>=10},
  {id:'g7',g:'genso',name:'なぞの粉 たんてい',tx:'なぞの粉を まちがいなしで 当てる',f:()=>S.genso.done.flame?.[2]===2},
- {id:'g8',g:'genso',name:'お題 めいじん',tx:'お題の3つの段を 全部',f:()=>!!S.genso.done.odai?.every(Boolean)}];
+ {id:'g8',g:'genso',name:'お題 めいじん',tx:'お題の3つの段を 全部',f:()=>!!S.genso.done.odai?.every(Boolean)},
+ {id:'k1',g:'kanji',name:'はじめての 組み立て',tx:'漢字を 1つ 組み立てる',f:()=>KN('made')>=1},
+ {id:'k2',g:'kanji',name:'漢字 あつめ',tx:'30字 組み立てる',f:()=>KN('made')>=30},
+ {id:'k3',g:'kanji',name:'歩く 辞書',tx:'100字 組み立てる',f:()=>KN('made')>=100},
+ {id:'k4',g:'kanji',name:'漢字の 王さま',tx:'300字 組み立てる',f:()=>KN('made')>=300},
+ {id:'k5',g:'kanji',name:'習っていない字',tx:'小学校で 習わない字を 1つ 見つける',f:()=>KN('hard')>=1},
+ {id:'k6',g:'kanji',name:'大人も びっくり',tx:'小学校で 習わない字を 20こ',f:()=>KN('hard')>=20},
+ {id:'k7',g:'kanji',name:'意味で えらぶ',tx:'むずかしい段を まちがいなしで',f:()=>['k12','k34','k56'].some(p=>S.kanji.done[p]?.[2]===2)},
+ {id:'k8',g:'kanji',name:'全部の 学年',tx:'1年から 6年まで 全部の段を',f:()=>['k12','k34','k56'].every(p=>S.kanji.done[p]?.every(Boolean))}];
+const KN=k=>Object.keys(S.kanji[k]).length;
 const GN=k=>Object.keys(S.genso[k]).length;
 const TN=k=>Object.keys(S.tenkai[k]).length;
 export const checkAch=()=>{const n=[];for(const a of ACH)if(!S.ach[a.id]&&a.f()){S.ach[a.id]=Date.now();n.push(a.name)}if(n.length)save();return n};
 
 export const tenkaiAny=()=>TN('net')+TN('cut')>0;
 export const gensoAny=()=>GN('made')>0;
+export const kanjiAny=()=>KN('made')>0;
