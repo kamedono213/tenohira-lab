@@ -1,6 +1,6 @@
 // 1人分の記録。画面はここをよむだけ
 import{SITES}from'./isan-data.js';
-export const fresh=()=>({v:1,at:0,id:null,cloudAt:0,cloudOf:0,start:0,isan:{done:{},f:{}},tenkai:{done:{},net:{},cut:{},again:{}},genso:{},kanji:{},kara:{},uchu:{},ach:{},st:{piece:0,flag:0,warp:0},set:{bgm:.4,se:.8,turn:30,th:0}});
+export const fresh=()=>({v:1,at:0,id:null,cloudAt:0,cloudOf:0,start:0,isan:{done:{},f:{}},tenkai:{done:{},net:{},cut:{},again:{}},genso:{made:{},none:{},flame:{},done:{},again:{}},kanji:{},kara:{},uchu:{},ach:{},st:{piece:0,flag:0,warp:0},set:{bgm:.4,se:.8,turn:30,th:0}});
 export const fill=o=>{const f=fresh(),r={...f,...o};for(const k of['isan','tenkai','genso','kanji','kara','uchu','ach','st','set'])r[k]={...f[k],...(o?.[k]||{})};return r};
 export let S=fresh();let onSave=()=>{};
 export const bind=f=>onSave=f,load=o=>{S=fill(o);return S},save=()=>{S.at=Date.now();onSave(S)};
@@ -29,8 +29,18 @@ export const ACH=[
  {id:'t5',g:'tenkai',name:'向かいの 名人',tx:'面と辺を さがすを まちがいなしで',f:()=>(S.tenkai.done.face||[]).includes(2)},
  {id:'t6',g:'tenkai',name:'切り口 あつめ',tx:'切り口の形を 6しゅるい',f:()=>TN('cut')>=6},
  {id:'t7',g:'tenkai',name:'切り口 はかせ',tx:'切り口の形を 13しゅるい 全部',f:()=>TN('cut')>=13},
- {id:'t8',g:'tenkai',name:'立体の 達人',tx:'4つの遊びの むずかしい段を 全部',f:()=>['open','fold','face','cut'].every(k=>S.tenkai.done[k]?.[2])}];
+ {id:'t8',g:'tenkai',name:'立体の 達人',tx:'4つの遊びの むずかしい段を 全部',f:()=>['open','fold','face','cut'].every(k=>S.tenkai.done[k]?.[2])},
+ {id:'g1',g:'genso',name:'はじめての実験',tx:'新しい物を 1つ作る',f:()=>GN('made')>=1},
+ {id:'g2',g:'genso',name:'見ならい 化学者',tx:'10しゅるい 作る',f:()=>GN('made')>=10},
+ {id:'g3',g:'genso',name:'一人前の 化学者',tx:'25しゅるい 作る',f:()=>GN('made')>=25},
+ {id:'g4',g:'genso',name:'元素の 大はかせ',tx:'40しゅるい 全部 作る',f:()=>GN('made')>=40},
+ {id:'g5',g:'genso',name:'花火の 先生',tx:'炎の色を 7つ 全部 出す',f:()=>GN('flame')>=7},
+ {id:'g6',g:'genso',name:'何も起きないも 大発見',tx:'反応しない組を 10こ 見つける',f:()=>GN('none')>=10},
+ {id:'g7',g:'genso',name:'なぞの粉 たんてい',tx:'なぞの粉を まちがいなしで 当てる',f:()=>S.genso.done.flame?.[2]===2},
+ {id:'g8',g:'genso',name:'お題 めいじん',tx:'お題の3つの段を 全部',f:()=>!!S.genso.done.odai?.every(Boolean)}];
+const GN=k=>Object.keys(S.genso[k]).length;
 const TN=k=>Object.keys(S.tenkai[k]).length;
 export const checkAch=()=>{const n=[];for(const a of ACH)if(!S.ach[a.id]&&a.f()){S.ach[a.id]=Date.now();n.push(a.name)}if(n.length)save();return n};
 
 export const tenkaiAny=()=>TN('net')+TN('cut')>0;
+export const gensoAny=()=>GN('made')>0;

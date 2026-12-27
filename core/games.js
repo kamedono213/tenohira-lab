@@ -1,4 +1,5 @@
 // 入っているゲーム。足すときは ここに1行
-import{isan}from'./state.js';import{SITES}from'./isan-data.js';import{tenkai}from'./tenkai.js';
+import{isan}from'./state.js';import{SITES}from'./isan-data.js';import{lab}from'./genso.js';import{tenkai}from'./tenkai.js';
 export const GAMES=[{id:'isan',name:'世界遺産を 組み立てる',col:'#ffd46a',now:()=>isan.n(),max:SITES.length},
- {id:'tenkai',name:'展開図と 切り口',col:'#8affc0',now:()=>tenkai.n(),max:24}];
+ {id:'tenkai',name:'展開図と 切り口',col:'#8affc0',now:()=>tenkai.n(),max:24},
+ {id:'genso',name:'元素の 実験室',col:'#7ad8ff',now:()=>lab.n(),max:47}];
