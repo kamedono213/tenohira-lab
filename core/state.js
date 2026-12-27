@@ -1,7 +1,7 @@
 // 1人分の記録。画面はここをよむだけ
 import{SITES}from'./isan-data.js';
-export const fresh=()=>({v:1,at:0,id:null,cloudAt:0,cloudOf:0,start:0,isan:{done:{},f:{}},tenkai:{done:{},net:{},cut:{},again:{}},genso:{made:{},none:{},flame:{},done:{},again:{}},kanji:{made:{},hard:{},done:{},again:{}},kara:{done:{},solved:{},again:{},slot:{},used:{}},uchu:{job:{},rock:{},done:{},again:{}},ach:{},st:{piece:0,flag:0,warp:0},set:{bgm:.4,se:.8,turn:30,th:0}});
-export const fill=o=>{const f=fresh(),r={...f,...o};for(const k of['isan','tenkai','genso','kanji','kara','uchu','ach','st','set'])r[k]={...f[k],...(o?.[k]||{})};return r};
+export const fresh=()=>({v:1,at:0,id:null,cloudAt:0,cloudOf:0,start:0,isan:{done:{},f:{}},tenkai:{done:{},net:{},cut:{},again:{}},genso:{made:{},none:{},flame:{},done:{},again:{}},kanji:{made:{},hard:{},done:{},again:{}},kara:{done:{},solved:{},again:{},slot:{},used:{}},uchu:{job:{},rock:{},done:{},again:{}},dino:{dug:{},built:{},done:{},again:{}},ach:{},st:{piece:0,flag:0,warp:0},set:{bgm:.4,se:.8,turn:30,th:0}});
+export const fill=o=>{const f=fresh(),r={...f,...o};for(const k of['isan','tenkai','genso','kanji','kara','uchu','dino','ach','st','set'])r[k]={...f[k],...(o?.[k]||{})};return r};
 export let S=fresh();let onSave=()=>{};
 export const bind=f=>onSave=f,load=o=>{S=fill(o);return S},save=()=>{S.at=Date.now();onSave(S)};
 // ---- 世界遺産。done[id]=[段1,段2,段3](0=まだ 1=できた 2=まちがいなし)
@@ -61,7 +61,16 @@ export const ACH=[
  {id:'u5',g:'uchu',name:'地面の 無い 星',tx:'木星・土星・天王星・海王星を しらべる',f:()=>['jupiter','saturn','uranus','neptune'].every(UF)},
  {id:'u6',g:'uchu',name:'太陽系の はかせ',tx:'12の星の しごとを 全部',f:()=>Object.keys(S.uchu.job).filter(UF).length>=12},
  {id:'u7',g:'uchu',name:'大きさが 分かる人',tx:'大きさと 遠さの 3つの段を 全部',f:()=>!!S.uchu.done.narabe?.every(Boolean)},
- {id:'u8',g:'uchu',name:'星の たんてい',tx:'ここは どこの星を まちがいなしで むずかしい段',f:()=>S.uchu.done.doko?.[2]===2}];
+ {id:'u8',g:'uchu',name:'星の たんてい',tx:'ここは どこの星を まちがいなしで むずかしい段',f:()=>S.uchu.done.doko?.[2]===2},
+ {id:'d1',g:'dino',name:'はじめての 発掘',tx:'恐竜を 1つ ほり出して 組み立てる',f:()=>DN()>=1},
+ {id:'d2',g:'dino',name:'そっと ほる手',tx:'骨に ひびを つけずに ほり出す',f:()=>Object.values(S.dino.dug).includes(2)},
+ {id:'d3',g:'dino',name:'日本の 恐竜',tx:'カムイサウルスと フクイラプトルを 組み立てる',f:()=>!!(S.dino.built.kamu&&S.dino.built.fuku)},
+ {id:'d4',g:'dino',name:'発掘 隊長',tx:'恐竜を 4つ 組み立てる',f:()=>DN()>=4},
+ {id:'d5',g:'dino',name:'恐竜 博物館',tx:'恐竜を 8つ 全部 組み立てる',f:()=>DN()>=8},
+ {id:'d6',g:'dino',name:'完ぺきな 仕事',tx:'ひび なし・まちがい なしで 3つ',f:()=>Object.keys(S.dino.built).filter(k=>S.dino.built[k]===2&&S.dino.dug[k]===2).length>=3},
+ {id:'d7',g:'dino',name:'骨の 目きき',tx:'だれの 骨？を まちがいなしで むずかしい段',f:()=>S.dino.done.dare?.[2]===2},
+ {id:'d8',g:'dino',name:'地層を 読む人',tx:'時代の 地層の 3つの段を 全部',f:()=>!!S.dino.done.jidai?.every(Boolean)}];
+const DN=()=>Object.keys(S.dino.built).length;
 const UF=k=>!!S.uchu.job[k]?.every(Boolean);
 const RN=k=>Object.keys(S.kara[k]).length;
 const KN=k=>Object.keys(S.kanji[k]).length;
@@ -74,3 +83,4 @@ export const gensoAny=()=>GN('made')>0;
 export const kanjiAny=()=>KN('made')>0;
 export const uchuAny=()=>Object.keys(S.uchu.job).length>0;
 export const karaAny=()=>RN('solved')>0;
+export const dinoAny=()=>DN()>0;
