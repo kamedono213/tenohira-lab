@@ -1,8 +1,8 @@
 // 入口: VRのはじまりと終わり、毎コマのくり返し、場面のつながり
 import{THREE,app,scene,cam,rig,hands,readHands,readHead,sticks,UI,HC,HF,go,pointAll,goBack,panels,closePanel,se,music,musicOn,musicOff,CR,oops,put,moving}from'./base.js';
-import*as G from'../core/state.js';import*as K from'../save.js';import{toast}from'./say.js';import{lobby}from'./lobby.js';import{isanRoom}from'./isan.js';import{site}from'./site.js';import{shelf,forkAsk}from'./shelf.js';import{openMenu,closeMenu,menuOpen}from'./menu.js';
+import*as G from'../core/state.js';import*as K from'../save.js';import{toast}from'./say.js';import{lobby}from'./lobby.js';import{isanRoom}from'./isan.js';import{tenkaiRoom}from'./tenkai.js';import{site}from'./site.js';import{shelf,forkAsk}from'./shelf.js';import{openMenu,closeMenu,menuOpen}from'./menu.js';
 const $=q=>document.querySelector(q),Q=new URLSearchParams(location.search),R=app.R,S=()=>G.S;$('#xr').append(R.domElement);
-const GAME={isan:isanRoom};
+const GAME={isan:isanRoom,tenkai:tenkaiRoom};
 const AQ=[];let aq=false;const ach=async()=>{AQ.push(...G.checkAch());if(aq)return;aq=true;try{while(AQ.length){await UI.wait(500);if(moving||panels.some(p=>p.modal))continue;const n=AQ.shift();se('lv');toast('★ じっせき　'+n,2200,'#7affd0');await UI.wait(1900)}}finally{aq=false}};
 export const ev={ach,
  // 記録えらび。えらんだら、ネットの新しい記録を確かめてから始める。返事がおそい時は待たずに始め、おくれた返事は記録に書かない

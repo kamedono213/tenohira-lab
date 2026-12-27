@@ -1,7 +1,7 @@
 // 1人分の記録。画面はここをよむだけ
 import{SITES}from'./isan-data.js';
-export const fresh=()=>({v:1,at:0,id:null,cloudAt:0,cloudOf:0,start:0,isan:{done:{},f:{}},genso:{},kanji:{},kara:{},uchu:{},ach:{},st:{piece:0,flag:0,warp:0},set:{bgm:.4,se:.8,turn:30,th:0}});
-export const fill=o=>{const f=fresh(),r={...f,...o};for(const k of['isan','genso','kanji','kara','uchu','ach','st','set'])r[k]={...f[k],...(o?.[k]||{})};return r};
+export const fresh=()=>({v:1,at:0,id:null,cloudAt:0,cloudOf:0,start:0,isan:{done:{},f:{}},tenkai:{done:{},net:{},cut:{},again:{}},genso:{},kanji:{},kara:{},uchu:{},ach:{},st:{piece:0,flag:0,warp:0},set:{bgm:.4,se:.8,turn:30,th:0}});
+export const fill=o=>{const f=fresh(),r={...f,...o};for(const k of['isan','tenkai','genso','kanji','kara','uchu','ach','st','set'])r[k]={...f[k],...(o?.[k]||{})};return r};
 export let S=fresh();let onSave=()=>{};
 export const bind=f=>onSave=f,load=o=>{S=fill(o);return S},save=()=>{S.at=Date.now();onSave(S)};
 // ---- 世界遺産。done[id]=[段1,段2,段3](0=まだ 1=できた 2=まちがいなし)
@@ -21,5 +21,16 @@ export const ACH=[
  {id:'i6',g:'isan',name:'めいじん',tx:'いちばん むずかしい段を 全部',f:()=>SITES.every(s=>isan.done(s.id)[2])},
  {id:'i7',g:'isan',name:'旗をたてる人',tx:'地球儀の旗を 5本',f:()=>isan.flags().length>=5},
  {id:'i8',g:'isan',name:'世界地図の頭',tx:'地球儀の旗を 12本',f:()=>isan.flags().length>=12},
- {id:'i9',g:'isan',name:'わすれない人',tx:'3か所の場所を 3回つづけて当てる',f:()=>Object.values(S.isan.f).filter(f=>f.b>=3).length>=3}];
+ {id:'i9',g:'isan',name:'わすれない人',tx:'3か所の場所を 3回つづけて当てる',f:()=>Object.values(S.isan.f).filter(f=>f.b>=3).length>=3},
+ {id:'t1',g:'tenkai',name:'はじめての展開図',tx:'箱を 切って ひらく',f:()=>TN('net')>=1},
+ {id:'t2',g:'tenkai',name:'展開図 あつめ',tx:'立方体の展開図を 6しゅるい',f:()=>TN('net')>=6},
+ {id:'t3',g:'tenkai',name:'11の ひみつ',tx:'立方体の展開図を 11しゅるい 全部',f:()=>TN('net')>=11},
+ {id:'t4',g:'tenkai',name:'頭の中で おれる',tx:'おって 組むを まちがいなしで',f:()=>(S.tenkai.done.fold||[]).includes(2)},
+ {id:'t5',g:'tenkai',name:'向かいの 名人',tx:'面と辺を さがすを まちがいなしで',f:()=>(S.tenkai.done.face||[]).includes(2)},
+ {id:'t6',g:'tenkai',name:'切り口 あつめ',tx:'切り口の形を 6しゅるい',f:()=>TN('cut')>=6},
+ {id:'t7',g:'tenkai',name:'切り口 はかせ',tx:'切り口の形を 13しゅるい 全部',f:()=>TN('cut')>=13},
+ {id:'t8',g:'tenkai',name:'立体の 達人',tx:'4つの遊びの むずかしい段を 全部',f:()=>['open','fold','face','cut'].every(k=>S.tenkai.done[k]?.[2])}];
+const TN=k=>Object.keys(S.tenkai[k]).length;
 export const checkAch=()=>{const n=[];for(const a of ACH)if(!S.ach[a.id]&&a.f()){S.ach[a.id]=Date.now();n.push(a.name)}if(n.length)save();return n};
+
+export const tenkaiAny=()=>TN('net')+TN('cut')>0;
