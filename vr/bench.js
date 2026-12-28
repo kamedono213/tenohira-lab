@@ -5,7 +5,7 @@ export const starG=(()=>{const s=new THREE.Shape();for(let i=0;i<10;i++){const a
 export const GOLD=[0xfff6d0,0xffd46a,0xffb030],PARTY=[0xffe27a,0xff8ab0,0x7ae8ff,0xa0ff9a],LV=[0x4a8f6a,0x4a7ab0,0xa0527a],LVL=[0x8affc0,0x8ac8ff,0xffa0d0];
 export function bench(ev,name,{bgm=name,board=[1.24,.69]}={}){
  const root=new THREE.Group(),T=new Clock(),fx=fxFor(root,T),R=room(),tb=table({w:1.74,d:1,z0:-.06});let TY=1;const H=new Holder(root,T,{floor:(x,z)=>Math.abs(x)<.87&&z<-.05&&z>-1.07?TY:0});root.add(R,tb);
- const B={root,T,fx,H,phase:'',tick(){},back:null,on:[],idle:0,get TY(){return TY},dead:false};
+ const B={room:R,table:tb,root,T,fx,H,phase:'',tick(){},back:null,on:[],idle:0,get TY(){return TY},dead:false};
  const knobs=[-1,1].map(s=>{const g=new THREE.Group(),b=new THREE.Mesh(new THREE.SphereGeometry(.026,16,12),lam(0xd8a63a)),a=new THREE.Mesh(new THREE.ConeGeometry(.014,.022,4).translate(0,.044,0),lam(0xffe9a8)),c=new THREE.Mesh(new THREE.ConeGeometry(.014,.022,4).rotateX(Math.PI).translate(0,-.044,0),lam(0xffe9a8));g.add(b,a,c);g.position.set(s*.9,0,-.16);root.add(g);let y0,t0;H.add({o:g,r:.05,sp:1,near:1,w:.05,knob:1,on(h){y0=h.G.y;t0=TY},move(h){const y=cl(t0+h.G.y-y0,.42,1.25);if(Math.abs(y-TY)>.004)raise(y)},drop(){S.set.th=(S.set.th||0)+TY-tableY();G.save();se('set')}});return g});
  const raise=y=>{const d=y-TY;TY=y;tb.position.y=y;for(const k of knobs)k.position.y=y+.02;for(const c of root.children)if(c.userData.on)c.position.y+=d;for(const f of B.on)f(d)};
  B.put=o=>{o.userData.on=1;root.add(o);return o};
