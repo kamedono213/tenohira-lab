@@ -21,7 +21,7 @@ input{flex:1 1 170px;min-width:0;font:inherit;font-size:20px;padding:6px 12px;mi
 <div id="xr"></div>
 <script>
 // 版の番号。中のファイルを変えたら、かならず1つ上げる(全部の部品をこの番号つきで読むので、古い控えがまざらない)
-window.VRV=13;
+window.VRV=14;
 for(const f of['furi','furi-run'])document.write(`<script src="${f}.js?v=${VRV}"><\/script>`);
 {const m=document.createElement('script');m.type='importmap';const o={};for(const f of['save','page',...['state','games','isan-data','solid','tenkai','genso','kanji','kanjidata','kanjiqs','kara','karaq','uchu','dino','karada','denki','denkisave','kousaku','ksave','ryouri','rsave'].map(f=>'core/'+f),...['main','base','bench','tenkai','genso','kanji','kara','uchu','planet','dino','dig','saurus','karada','body','bend','tabi','denki','haisen','kousaku','bread','handa','micon','ryouri','micro','bld','build','fx','hold','isan','lobby','menu','mk','parts','room','say','shelf','site','snd','ui'].map(f=>'vr/'+f)])o[`./${f}.js`]=`./${f}.js?v=${VRV}`;m.textContent=JSON.stringify({imports:o});document.head.append(m)}
 </script>
