@@ -1,7 +1,7 @@
 // 1人分の記録。画面はここをよむだけ
 import{SITES}from'./isan-data.js';
-export const fresh=()=>({v:1,at:0,id:null,cloudAt:0,cloudOf:0,start:0,isan:{done:{},f:{}},tenkai:{done:{},net:{},cut:{},again:{}},genso:{made:{},none:{},flame:{},done:{},again:{}},kanji:{made:{},hard:{},done:{},again:{}},kara:{done:{},solved:{},again:{},slot:{},used:{}},uchu:{job:{},rock:{},done:{},again:{}},dino:{dug:{},built:{},done:{},again:{}},karada:{done:{},got:{},again:{},see:{}},denki:{done:{},no:{},ex:{},bad:{},again:{}},kousaku:{done:{},made:{},again:{}},ach:{},st:{piece:0,flag:0,warp:0},set:{bgm:.4,se:.8,turn:30,th:0}});
-export const fill=o=>{const f=fresh(),r={...f,...o};for(const k of['isan','tenkai','genso','kanji','kara','uchu','dino','karada','denki','kousaku','ach','st','set'])r[k]={...f[k],...(o?.[k]||{})};return r};
+export const fresh=()=>({v:1,at:0,id:null,cloudAt:0,cloudOf:0,start:0,isan:{done:{},f:{}},tenkai:{done:{},net:{},cut:{},again:{}},genso:{made:{},none:{},flame:{},done:{},again:{}},kanji:{made:{},hard:{},done:{},again:{}},kara:{done:{},solved:{},again:{},slot:{},used:{}},uchu:{job:{},rock:{},done:{},again:{}},dino:{dug:{},built:{},done:{},again:{}},karada:{done:{},got:{},again:{},see:{}},denki:{done:{},no:{},ex:{},bad:{},again:{}},kousaku:{done:{},made:{},again:{}},ryouri:{done:{},made:{},again:{}},ach:{},st:{piece:0,flag:0,warp:0},set:{bgm:.4,se:.8,turn:30,th:0}});
+export const fill=o=>{const f=fresh(),r={...f,...o};for(const k of['isan','tenkai','genso','kanji','kara','uchu','dino','karada','denki','kousaku','ryouri','ach','st','set'])r[k]={...f[k],...(o?.[k]||{})};return r};
 export let S=fresh();let onSave=()=>{};
 export const bind=f=>onSave=f,load=o=>{S=fill(o);return S},save=()=>{S.at=Date.now();onSave(S)};
 // ---- 世界遺産。done[id]=[段1,段2,段3](0=まだ 1=できた 2=まちがいなし)
@@ -92,7 +92,16 @@ export const ACH=[
  {id:'o4',g:'kousaku',name:'きれいな 山',tx:'はんだ付けを まちがいなしで',f:()=>QL('handa').includes(2)},
  {id:'o5',g:'kousaku',name:'回路の お医者さん',tx:'テスターの 3つの段を 全部',f:()=>QL('tester').every(Boolean)},
  {id:'o6',g:'kousaku',name:'ロボット 博士',tx:'線の 上を 走る ロボットを 作る',f:()=>!!S.kousaku.made.m33},
- {id:'o7',g:'kousaku',name:'工作 マスター',tx:'5つの 台の 3つの段を 全部',f:()=>['bread','yaku','handa','tester','micon'].every(k=>QL(k).every(Boolean))}];
+ {id:'o7',g:'kousaku',name:'工作 マスター',tx:'5つの 台の 3つの段を 全部',f:()=>['bread','yaku','handa','tester','micon'].every(k=>QL(k).every(Boolean))},
+ {id:'r1',g:'ryouri',name:'はじめての ひと皿',tx:'料理を 1つ 作る',f:()=>YN()>=1},
+ {id:'r2',g:'ryouri',name:'たまご はかせ',tx:'たまごの 3つの段を 全部',f:()=>YL('tamago').every(Boolean)},
+ {id:'r3',g:'ryouri',name:'フライパン 名人',tx:'焼く 料理を まちがいなしで',f:()=>YL('yaku').includes(2)},
+ {id:'r4',g:'ryouri',name:'パン職人',tx:'パンの 3つの段を 全部',f:()=>YL('pan').every(Boolean)},
+ {id:'r5',g:'ryouri',name:'なめらか アイス',tx:'なめらかな アイスを 作る',f:()=>!!S.ryouri.made.ice2},
+ {id:'r6',g:'ryouri',name:'まぜる 達人',tx:'マヨネーズと ホイップ クリームを 作る',f:()=>!!S.ryouri.made.maze2&&!!S.ryouri.made.maze3},
+ {id:'r7',g:'ryouri',name:'料理の 理科 マスター',tx:'15の 料理を 全部',f:()=>YN()>=15}];
+const YL=k=>S.ryouri.done[k]||[0,0,0],YN=()=>Object.keys(S.ryouri.made).length;
+export const ryouriAny=()=>YN()>0;
 const QL=k=>S.kousaku.done[k]||[0,0,0],QN=()=>Object.keys(S.kousaku.made).length;
 export const kousakuAny=()=>QN()>0;
 const EL=k=>S.denki.done[k]||[0,0,0],EN=k=>Object.keys(S.denki[k]).length;
