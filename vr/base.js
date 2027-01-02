@@ -29,7 +29,7 @@ export function readHands(dt){for(const h of hands){const B=h.src?.gamepad?.butt
 export const buzz=(h,v=.4,ms=40)=>{for(const q of h?[h]:hands)try{q.src?.gamepad?.hapticActuators?.[0]?.pulse?.(v,ms)}catch{}};
 // ---- 頭
 export const HC=V(0,1.6,0),HF=V(0,0,-1),HU=V(0,1,0);const hq=new THREE.Quaternion();
-export function readHead(){const c=R.xr.isPresenting?R.xr.getCamera():cam;rig.updateMatrixWorld(true);if(!R.xr.isPresenting)c.updateMatrixWorld(true);else{/* 前のコマの頭の場所(rig の中)から */}cam.getWorldPosition(HC);cam.getWorldQuaternion(hq);HF.set(0,0,-1).applyQuaternion(hq);HU.set(0,1,0).applyQuaternion(hq)}
+export function readHead(){const c=R.xr.isPresenting?R.xr.getCamera():cam;rig.updateMatrixWorld(true);if(!R.xr.isPresenting)c.updateMatrixWorld(true);else{/* 前のコマの頭の場所(rig の中)から */}cam.getWorldPosition(HC);cam.getWorldQuaternion(hq);HF.set(0,0,-1).applyQuaternion(hq);HU.set(0,1,0).applyQuaternion(hq);fadeM.position.copy(HC)}
 // 真下・真上の近くを見ている時は、頭のてっぺんの向きで決める(前のままだと、向きが逆に出る)
 export const headYaw=()=>{const s=HF.y<0?1:-1,k=cl((Math.abs(HF.y)-.6)/.3),w=HU.y<0?1:k,x=HF.x*(1-w)+HU.x*s*w,z=HF.z*(1-w)+HU.z*s*w;return Math.atan2(-x,-z)};
 const off=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
